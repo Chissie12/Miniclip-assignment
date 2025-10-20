@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Miniclip assignment</string>
+    <string name="config__button">Start simulation</string>
+    <string name="config__missing_data_header">Oops, something went wrong</string>
+    <string name="config__missing_data_body">Try giving all teams a proficiency score</string>
+    <string name="config__missing_data_button">Got it!</string>
+    <string name="config__team_name_1">Team A</string>
+    <string name="config__team_name_2">Team B</string>
+    <string name="config__team_name_3">Team C</string>
+    <string name="config__team_name_4">Team D</string>
+    <string name="config__team_proficiency_hint">How good is this team on a scale of 0–100</string>
+    <string name="simulation__button">Simulate again</string>
+    <string name="simulation__team_ranking_header">Ranking of teams</string>
+    <string name="simulation__team_ranking_position">Position</string>
+    <string name="simulation__team_ranking_position_number">%1$d.</string>
+    <string name="simulation__team_ranking_team">Team</string>
+    <string name="simulation__team_ranking_played">Played</string>
+    <string name="simulation__team_ranking_win">Win</string>
+    <string name="simulation__team_ranking_draw">Draw</string>
+    <string name="simulation__team_ranking_loss">Loss</string>
+    <string name="simulation__team_ranking_for">For</string>
+    <string name="simulation__team_ranking_against">Against</string>
+    <string name="simulation__team_ranking_goal_difference">-/+</string>
+    <string name="simulation__team_ranking_points">Points</string>
+    <string name="simulation__round_outcome_header">Round %1$d</string>
+    <string name="simulation__round_match_score">%1$d - %2$d</string>
+    <string name="simulation__round_home">Home</string>
+    <string name="simulation__round_score">Score</string>
+    <string name="simulation__round_away">Away</string>
+</resources>
