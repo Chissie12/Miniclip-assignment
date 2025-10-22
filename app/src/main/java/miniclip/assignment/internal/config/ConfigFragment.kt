@@ -15,6 +15,7 @@ import androidx.fragment.app.viewModels
 import miniclip.assignment.R
 import miniclip.assignment.databinding.FragmentConfigBinding
 import miniclip.assignment.databinding.FragmentConfigTeamBinding
+import miniclip.assignment.BackendCommunication
 import miniclip.assignment.internal.simulation.SimulationConfig
 import miniclip.assignment.internal.simulation.Team
 import miniclip.assignment.internal.util.InputFilterMinMax
@@ -26,25 +27,26 @@ import miniclip.assignment.internal.util.initializer
 private const val MINIMUM_TEAM_PROFICIENCY = 0
 private const val MAXIMUM_TEAM_PROFICIENCY = 100
 
-internal class ConfigFragment(val onDone: (SimulationConfig) -> Unit) : Fragment() {
+internal class ConfigFragment(
+    val backendCommunication: BackendCommunication,
+    val onDone: (SimulationConfig) -> Unit
+) : Fragment() {
 
-    private val teamNames = listOf(
-        R.string.config__team_name_1,
-        R.string.config__team_name_2,
-        R.string.config__team_name_3,
-        R.string.config__team_name_4,
-    )
+    lateinit var teamNames: List<String>
 
     var binding: FragmentConfigBinding? = null
 
     private val viewModel: ConfigViewModel by viewModels {
-        ConfigViewModel.createFactory()
+        ConfigViewModel.createFactory(backendCommunication)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         childFragmentManager.fragmentFactory = fragmentFactory {
             initializer { createMissingDataDialogFragment() }
         }
+
+        teamNames = viewModel.presenter.onStart()
+
         super.onCreate(savedInstanceState)
     }
 
@@ -53,8 +55,8 @@ internal class ConfigFragment(val onDone: (SimulationConfig) -> Unit) : Fragment
         binding = FragmentConfigBinding.inflate(inflater, container, false).apply {
             for (team in teamNames) {
                 FragmentConfigTeamBinding.inflate(inflater, teamsContainer, false).apply {
-                    temporaryTeams.add(TemporaryTeam(resources.getString(team), teamProficiency))
-                    teamName.text = resources.getString(team)
+                    temporaryTeams.add(TemporaryTeam(team, teamProficiency))
+                    teamName.text = team
                     // generates an id so when you return to the config screen the EditTexts do not contain the same value as the last one
                     teamProficiency.id = View.generateViewId()
                     teamProficiency.filters = arrayOf<InputFilter>(InputFilterMinMax(MINIMUM_TEAM_PROFICIENCY, MAXIMUM_TEAM_PROFICIENCY))

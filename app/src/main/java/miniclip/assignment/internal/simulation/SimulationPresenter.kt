@@ -12,7 +12,7 @@ private const val MIN_SCORE_CHANCE_PER_MINUTE = 0 // min: 0, max: 100
 
 internal class SimulationPresenter(private val view: SimulationView, private val simulationConfig: SimulationConfig) {
 
-    fun start() = startSimulation()
+    fun onStart() = startSimulation()
 
     fun onButtonClicked() = startSimulation()
 
@@ -20,6 +20,7 @@ internal class SimulationPresenter(private val view: SimulationView, private val
         val rounds = roundRobin(simulationConfig.teams)
         val teamRanking = makeTeamRanking(simulationConfig.teams, rounds)
 
+        // uncomment to show head2head results in sorting
 //        teamRanking = listOf(TeamRanking(team = simulationConfig.teams[0],
 //            gamesPlayed = 3, wins = 2, draws = 0, losses = 1, goalsScored = 4, goalsConceded = 2, goalDifference = 2, championshipPoints = 6,
 //            wonAgainst = mutableListOf(simulationConfig.teams[2], simulationConfig.teams[3])
@@ -44,42 +45,37 @@ internal class SimulationPresenter(private val view: SimulationView, private val
 
     // each team plays each other once
     private fun roundRobin(teams: List<Team>): List<Round> {
-        // keep track of the rounds and matches played in each round for displaying later
+        val teamList = (
+                if (teams.size % 2 == 0) teams
+                else teams + Team("DUMMY", 0)
+                ).shuffled().toMutableList()
+        val totalRounds = teamList.size - 1
         val rounds = mutableListOf<Round>()
-        val matches = mutableListOf<Match>()
-        val totalRounds = teams.size - 1
-        repeat(totalRounds) {
-            val matchesThisRound = mutableListOf<Match>()
-            val teamsLeftThisRound = teams.toMutableList() // teams that have not yet played this round
-            while (teamsLeftThisRound.size >= 2) {
-                val match = matchTeamsAndPlay(teamsLeftThisRound, matches)
-                teamsLeftThisRound.remove(match.homeTeam)
-                teamsLeftThisRound.remove(match.awayTeam)
 
-                matchesThisRound.add(match)
-                matches.add(match)
+        for (round in 1..totalRounds) {
+            val matches = mutableListOf<Match>()
+            for (i in 0 until teamList.size / 2) {
+                val home = teamList[i]
+                val away = teamList[teamList.size - 1 - i]
+                if (home.name != "DUMMY" && away.name != "DUMMY") {
+                    if (round % 2 == 0) {
+                        matches.add(playMatch(home, away))
+                    } else {
+                        matches.add(playMatch(away, home))
+                    }
+                }
             }
-            rounds.add(Round(matchesThisRound))
+            // Rotate teams except the first
+            val rotated = listOf(teamList[0]) + teamList.subList(1, teamList.size).rotateRight(1)
+            teamList.indices.forEach { teamList[it] = rotated[it] }
+            rounds.add(Round(matches))
         }
-
         return rounds
     }
 
-    // make sure the draws are random and there are no repeat opponents
-    private fun matchTeamsAndPlay(teams: List<Team>, matchesPlayed: List<Match>): Match {
-        val homeTeam = teams.random()
-        val optionalOpponents = teams.toMutableList()
-        optionalOpponents.remove(homeTeam)
-        for (matchPlayed in matchesPlayed) {
-            if (matchPlayed.homeTeam == homeTeam) {
-                optionalOpponents.remove(matchPlayed.awayTeam)
-            } else if (matchPlayed.awayTeam == homeTeam) {
-                optionalOpponents.remove(matchPlayed.homeTeam)
-            }
-        }
-        val awayTeam = optionalOpponents.random()
-
-        return playMatch(homeTeam, awayTeam)
+    private fun <T> List<T>.rotateRight(steps: Int): List<T> {
+        val s = steps % size
+        return takeLast(s) + dropLast(s)
     }
 
     private fun playMatch(homeTeam: Team, awayTeam: Team): Match {

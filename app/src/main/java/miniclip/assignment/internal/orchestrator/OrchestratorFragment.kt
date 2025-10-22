@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.viewModels
+import miniclip.assignment.BackendCommunication
 import miniclip.assignment.R
 import miniclip.assignment.databinding.FragmentOrchestratorBinding
 import miniclip.assignment.internal.config.ConfigFragment
@@ -18,7 +19,7 @@ import miniclip.assignment.internal.simulation.SimulationFragment
 import miniclip.assignment.internal.util.consume
 import kotlin.getValue
 
-internal class OrchestratorFragment : Fragment() {
+internal class OrchestratorFragment(val backendCommunication: BackendCommunication) : Fragment() {
 
     private val viewModel: OrchestratorViewModel by viewModels {
         OrchestratorViewModel.createFactory()
@@ -53,7 +54,7 @@ internal class OrchestratorFragment : Fragment() {
 
     private inline fun <reified T : Fragment> startFragment(
         addToBackStack: Boolean,
-        args: Bundle? = null
+        args: Bundle? = null,
     ) {
         val fragment = childFragmentManager.fragmentFactory.instantiate(requireActivity().classLoader, T::class.java.name)
         if (args != null) {
@@ -68,13 +69,16 @@ internal class OrchestratorFragment : Fragment() {
     }
 
     private fun startConfigFragment() = startFragment<ConfigFragment>(addToBackStack = false)
-    private fun createConfigFragment() = ConfigFragment(onDone = viewModel.presenter::onConfigSubmitted)
+    private fun createConfigFragment() = ConfigFragment(
+        onDone = viewModel.presenter::onConfigSubmitted,
+        backendCommunication = backendCommunication,
+        )
 
     private fun startSimulationFragment(simulationConfig: SimulationConfig) {
         Log.d("a", "starting simulation")
         startFragment<SimulationFragment>(
             addToBackStack = true,
-            args = SimulationFragment.createArguments(simulationConfig)
+            args = SimulationFragment.createArguments(simulationConfig),
         )
     }
     private fun createSimulationFragment() = SimulationFragment()

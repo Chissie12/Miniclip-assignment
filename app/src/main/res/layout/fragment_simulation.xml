@@ -10,13 +10,17 @@
         android:paddingHorizontal="30dp"
         android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@+id/rounds_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+        <HorizontalScrollView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
 
-        </LinearLayout>
+            <LinearLayout
+                android:id="@+id/rounds_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+        </HorizontalScrollView>
 
         <TableLayout
             android:id="@+id/team_ranking_container"
@@ -33,6 +37,7 @@
                 android:gravity="center"
                 android:text="@string/simulation__team_ranking_header"
                 android:textSize="20sp"
+                android:layout_marginBottom="10dp"
                 android:textStyle="bold"/>
 
             <TableRow>

@@ -9,10 +9,15 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.commit
 import miniclip.assignment.internal.orchestrator.OrchestratorFragment
 import miniclip.assignment.internal.util.createFragment
+import miniclip.assignment.internal.util.fragmentFactory
+import miniclip.assignment.internal.util.initializer
 
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        supportFragmentManager.fragmentFactory = fragmentFactory {
+            initializer { createOrchestratorFragment() }
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
@@ -29,6 +34,12 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             startOrchestratorFragment()
         }
+    }
+
+    private fun createOrchestratorFragment(): OrchestratorFragment {
+        return OrchestratorFragment(
+            backendCommunication = BackendCommunication(),
+        )
     }
 
     private fun startOrchestratorFragment() {

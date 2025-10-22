@@ -39,7 +39,7 @@ internal class SimulationFragment : Fragment() {
     }
 
     override fun onStart() {
-        viewModel.presenter.start()
+        viewModel.presenter.onStart()
         super.onStart()
     }
 
